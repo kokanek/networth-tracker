@@ -35,19 +35,20 @@ export function SnapshotDetail({ onEdit, onDelete }: Props) {
       .filter((a) => a.category === 'equity' && a.subtype === 'balance_advantage_funds')
       .reduce((sum, a) => sum + a.value, 0);
     const debtShift = babValue * 0.3;
-    const slices = CATEGORIES.map(({ value, label }) => {
-      let total = snapshot.assets
-        .filter((a) => a.category === value)
-        .reduce((sum, a) => sum + a.value, 0);
-      if (value === 'equity') total -= debtShift;
-      return {
-        key: value,
-        category: value,
-        label,
-        total,
-        color: CATEGORY_COLORS[value],
-      };
-    });
+    const slices: { key: string; category: AssetCategory; label: string; total: number; color: string }[] =
+      CATEGORIES.map(({ value, label }) => {
+        let total = snapshot.assets
+          .filter((a) => a.category === value)
+          .reduce((sum, a) => sum + a.value, 0);
+        if (value === 'equity') total -= debtShift;
+        return {
+          key: value,
+          category: value,
+          label,
+          total,
+          color: CATEGORY_COLORS[value],
+        };
+      });
     if (debtShift > 0) {
       slices.push({
         key: 'debt_from_equity',
