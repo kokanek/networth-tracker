@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { useSnapshotStore } from '@/stores/snapshotStore';
 import { useUserStore } from '@/stores/userStore';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import type { DashboardOutletContext } from '@/components/layout/AppShell';
 import { NetWorthChart } from '@/components/chart/NetWorthChart';
 import { SnapshotDetail } from '@/components/snapshot/SnapshotDetail';
 import { SnapshotForm } from '@/components/snapshot/SnapshotForm';
@@ -9,8 +11,8 @@ import { SnapshotForm } from '@/components/snapshot/SnapshotForm';
 export function Dashboard() {
   const { activeUser } = useUserStore();
   const snapshotStore = useSnapshotStore();
-  const [showForm, setShowForm] = useState(false);
-  const [editMode, setEditMode] = useState(false);
+  const { formState, setFormState } = useOutletContext<DashboardOutletContext>();
+  const { open: showForm, edit: editMode } = formState;
 
   useEffect(() => {
     snapshotStore.fetch(activeUser);
@@ -24,13 +26,11 @@ export function Dashboard() {
     } else {
       await snapshotStore.create(activeUser, date, assets);
     }
-    setShowForm(false);
-    setEditMode(false);
+    setFormState({ open: false, edit: false });
   };
 
   const handleEdit = () => {
-    setEditMode(true);
-    setShowForm(true);
+    setFormState({ open: true, edit: true });
   };
 
   const handleDelete = async () => {
@@ -41,23 +41,11 @@ export function Dashboard() {
   return (
     <DashboardLayout
       left={
-        <div>
-          <NetWorthChart
-            onSelect={() => {
-              setShowForm(false);
-              setEditMode(false);
-            }}
-          />
-          <button
-            onClick={() => {
-              setEditMode(false);
-              setShowForm(true);
-            }}
-            className="mt-4 px-4 py-2 text-sm font-medium text-white bg-gray-900 hover:bg-gray-800 rounded-lg transition-colors"
-          >
-            + Add Snapshot
-          </button>
-        </div>
+        <NetWorthChart
+          onSelect={() => {
+            setFormState({ open: false, edit: false });
+          }}
+        />
       }
       right={
         showForm ? (
@@ -65,8 +53,7 @@ export function Dashboard() {
             snapshot={editMode ? selectedSnapshot : null}
             onSave={handleSave}
             onClose={() => {
-              setShowForm(false);
-              setEditMode(false);
+              setFormState({ open: false, edit: false });
             }}
           />
         ) : (

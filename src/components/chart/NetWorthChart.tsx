@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { useSnapshotStore } from '@/stores/snapshotStore';
-import { CATEGORIES, CATEGORY_COLORS } from '@/lib/constants';
-import { formatINR, formatDate } from '@/lib/utils';
+import { CHART_SERIES } from '@/lib/constants';
+import { formatINR, formatDate, categoryTotalsWithBaSplit } from '@/lib/utils';
 import { ChartTooltip } from './ChartTooltip';
 import { TimeRangeSelector } from './TimeRangeSelector';
-import type { AssetCategory } from '@/types';
 
 export function NetWorthChart({ onSelect }: { onSelect?: (id: string) => void } = {}) {
   const { snapshots, selectedId, select, loading } = useSnapshotStore();
@@ -20,13 +19,11 @@ export function NetWorthChart({ onSelect }: { onSelect?: (id: string) => void } 
 
   const chartData = useMemo(
     () =>
-      filtered.map((s) => {
-        const row: Record<string, unknown> = { date: s.date, _id: s._id };
-        for (const asset of s.assets) {
-          row[asset.category] = ((row[asset.category] as number) ?? 0) + asset.value;
-        }
-        return row;
-      }),
+      filtered.map((s) => ({
+        date: s.date,
+        _id: s._id,
+        ...categoryTotalsWithBaSplit(s.assets),
+      })),
     [filtered]
   );
 
@@ -42,10 +39,10 @@ export function NetWorthChart({ onSelect }: { onSelect?: (id: string) => void } 
         <TimeRangeSelector selected={timeRange} onChange={setTimeRange} />
       </div>
 
-      <div className="mt-6 flex gap-4 mb-4">
-        {CATEGORIES.map(({ value, label }) => (
-          <div key={value} className="flex items-center gap-1.5 text-xs text-gray-500">
-            <div className="w-2.5 h-2.5 rounded-sm" style={{ background: CATEGORY_COLORS[value] }} />
+      <div className="mt-6 flex flex-wrap gap-4 mb-4">
+        {CHART_SERIES.map(({ key, label, color }) => (
+          <div key={key} className="flex items-center gap-1.5 text-xs text-gray-500">
+            <div className="w-2.5 h-2.5 rounded-sm" style={{ background: color }} />
             {label}
           </div>
         ))}
@@ -62,12 +59,12 @@ export function NetWorthChart({ onSelect }: { onSelect?: (id: string) => void } 
             <XAxis dataKey="date" tickFormatter={formatDate} tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
             <YAxis tickFormatter={(v) => formatINR(v)} tick={{ fontSize: 12 }} axisLine={false} tickLine={false} width={70} />
             <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(0,0,0,0.04)' }} />
-            {CATEGORIES.map(({ value }) => (
+            {CHART_SERIES.map(({ key, color }) => (
               <Bar
-                key={value}
-                dataKey={value}
+                key={key}
+                dataKey={key}
                 stackId="stack"
-                fill={CATEGORY_COLORS[value as AssetCategory]}
+                fill={color}
                 radius={0}
                 barSize={40}
                 className="cursor-pointer"

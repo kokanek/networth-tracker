@@ -14,9 +14,20 @@ export const CATEGORY_COLORS: Record<AssetCategory, string> = {
   debt: '#757575', // gray
 };
 
-// Shade of gray used only in the pie chart for the debt component derived from
-// equity balance advantage funds, to distinguish it from explicitly invested debt.
+// Shade of gray used in the charts for the debt component derived from equity
+// balance advantage funds, to distinguish it from explicitly invested debt.
 export const DEBT_FROM_EQUITY_COLOR = '#BDBDBD'; // lighter gray
+
+// Balance advantage funds sit under equity but are treated as 70% equity /
+// 30% debt in the chart visualisations. The detailed breakdown stays unmodified.
+export const DEBT_FROM_EQUITY_KEY = 'debt_from_equity';
+export const DEBT_FROM_EQUITY_LABEL = 'Debt (from BA fund)';
+export const BALANCE_ADVANTAGE_DEBT_RATIO = 0.3;
+
+export const CHART_SERIES: { key: string; label: string; color: string }[] = [
+  ...CATEGORIES.map(({ value, label }) => ({ key: value, label, color: CATEGORY_COLORS[value] })),
+  { key: DEBT_FROM_EQUITY_KEY, label: DEBT_FROM_EQUITY_LABEL, color: DEBT_FROM_EQUITY_COLOR },
+];
 
 export const CATEGORY_LABELS: Record<AssetCategory, string> = {
   fixed_rate: 'Fixed Rate',
